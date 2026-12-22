@@ -491,3 +491,87 @@ export class SymTab {
     );
     assert_ir_parity_with(&ts_ws, "split_ts", &["--lang", "ts"]);
 }
+
+#[test]
+fn diagonal_dispatch_catches_static_round_trips_and_clears_after_direct_calls() {
+    let toml = cargo_toml("diag_disp");
+    let before = temp_workspace(
+        "diagonal_before",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub enum Req { A(u32), B(u32), C(u32), D(u32) }
+pub enum Resp { A(u32), B(u32), C(u32), D(u32) }
+
+pub fn dispatch(req: Req) -> Resp {
+    match req {
+        Req::A(x) => Resp::A(x + 1),
+        Req::B(x) => Resp::B(x + 2),
+        Req::C(x) => Resp::C(x + 3),
+        Req::D(x) => Resp::D(x + 4),
+    }
+}
+
+pub fn call_a(x: u32) -> u32 {
+    let Resp::A(v) = dispatch(Req::A(x)) else { unreachable!() };
+    v
+}
+
+pub fn call_b(x: u32) -> u32 {
+    match dispatch(Req::B(x)) {
+        Resp::B(v) => v,
+        _ => unreachable!(),
+    }
+}
+
+// A genuine dynamic dispatcher with only one static site stays quiet.
+pub enum DynReq { A(u32), B(u32), C(u32), D(u32) }
+pub enum DynResp { A(u32), B(u32), C(u32), D(u32) }
+
+pub fn dynamic_route(req: DynReq) -> DynResp {
+    match req {
+        DynReq::A(x) => DynResp::A(x + 1),
+        DynReq::B(x) => DynResp::B(x + 2),
+        DynReq::C(x) => DynResp::C(x + 3),
+        DynReq::D(x) => DynResp::D(x + 4),
+    }
+}
+
+pub fn forward_dynamic(req: DynReq) -> DynResp {
+    dynamic_route(req)
+}
+
+pub fn one_static_only(x: u32) -> u32 {
+    let DynResp::A(v) = dynamic_route(DynReq::A(x)) else { unreachable!() };
+    v
+}
+"#,
+            ),
+        ],
+    );
+
+    assert_eq!(
+        lint_keys(&before, "diagonal-dispatch", &[]),
+        vec!["diag_disp::dispatch"]
+    );
+    assert_ir_parity(&before, "diagonal");
+
+    let after = temp_workspace(
+        "diagonal_after",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub fn handle_a(x: u32) -> u32 { x + 1 }
+pub fn handle_b(x: u32) -> u32 { x + 2 }
+pub fn call_a(x: u32) -> u32 { handle_a(x) }
+pub fn call_b(x: u32) -> u32 { handle_b(x) }
+"#,
+            ),
+        ],
+    );
+    assert!(lint_keys(&after, "diagonal-dispatch", &[]).is_empty());
+}

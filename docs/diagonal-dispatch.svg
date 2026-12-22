@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="diagonal-dispatch: before, call_a and call_b wrap Cmd::A and Cmd::B into dispatch and unwrap Out::A and Out::B with unreachable fallback arms; after, they call typed run_a and run_b methods directly">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #1f2328; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .small { font-size: 12px; }
+    .code { font-size: 11px; }
+    .muted { fill: #656d76; }
+    .bold { font-weight: 600; }
+    .canvas { fill: #ffffff; stroke: #d0d7de; }
+    .panel { fill: #f6f8fa; }
+    .mod { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; }
+    .box { fill: none; stroke: #afb8c1; stroke-width: 1.2; }
+    .private { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .tree { stroke: #afb8c1; stroke-width: 1.5; fill: none; }
+    .edge { stroke: #57606a; stroke-width: 1.5; fill: none; }
+    .thin { stroke: #8c959f; stroke-width: 1.2; fill: none; }
+    .bad { stroke: #cf222e; stroke-width: 1.8; fill: none; }
+    .good { stroke: #1a7f37; stroke-width: 2; fill: none; }
+    .badtext { fill: #cf222e; }
+    .goodtext { fill: #1a7f37; }
+    .badbox { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+    .goodbox { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .tip-n { fill: #57606a; } .tip-t { fill: #8c959f; } .tip-b { fill: #cf222e; } .tip-g { fill: #1a7f37; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3; }
+      .muted { fill: #8d96a0; }
+      .canvas { fill: #0d1117; stroke: #30363d; }
+      .panel { fill: #161b22; }
+      .mod, .private { fill: #0d1117; stroke: #6e7681; }
+      .box, .tree { stroke: #484f58; }
+      .edge { stroke: #8d96a0; }
+      .thin { stroke: #6e7681; }
+      .bad { stroke: #f85149; }
+      .good { stroke: #3fb950; }
+      .badtext { fill: #f85149; }
+      .goodtext { fill: #3fb950; }
+      .badbox { fill: #3c1618; stroke: #f85149; }
+      .goodbox { fill: #12261e; stroke: #3fb950; }
+      .tip-n { fill: #8d96a0; } .tip-t { fill: #6e7681; } .tip-b { fill: #f85149; } .tip-g { fill: #3fb950; }
+    }
+  </style>
+  <defs>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tip-n"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tip-t"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tip-b"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tip-g"/></marker>
+  </defs>
+  <rect class="canvas" x="0.5" y="0.5" width="799" height="319" rx="8"/>
+  <rect class="panel" x="10" y="10" width="380" height="300" rx="6"/>
+  <rect class="panel" x="410" y="10" width="380" height="300" rx="6"/>
+  <rect class="badbox" x="22" y="20" width="64" height="22" rx="11"/>
+  <text class="bold small badtext" x="54" y="35" text-anchor="middle">Before</text>
+  <rect class="goodbox" x="422" y="20" width="56" height="22" rx="11"/>
+  <text class="bold small goodtext" x="450" y="35" text-anchor="middle">After</text>
+  <!-- Before -->
+  <rect class="badbox" x="204" y="62" width="174" height="228" rx="6"/>
+  <text class="mono badtext" x="214" y="80">dispatch(Cmd) -&gt; Out</text>
+  <path class="bad" d="M167.5,97.3 Q188,94 216.0,99.4" marker-end="url(#b)"/>
+  <path class="bad" d="M218.0,125.3 Q188,130 169.5,126.2" marker-end="url(#b)"/>
+  <path class="bad" d="M157.6,167.5 Q184,154 216.0,155.2" marker-end="url(#b)"/>
+  <path class="bad" d="M235.6,172.0 Q196,182 169.5,187.0" marker-end="url(#b)"/>
+  <rect class="mod" x="13.5" y="76.5" width="153.0" height="67" rx="5"/>
+  <text class="mono bold" x="90.0" y="92.5" text-anchor="middle">call_a(x)</text>
+  <text class="mono code muted" x="90.0" y="107.5" text-anchor="middle">dispatch(Cmd::A(x))</text>
+  <text class="mono code muted" x="90.0" y="122.5" text-anchor="middle">Out::A(v) =&gt; v</text>
+  <text class="mono code muted" x="90.0" y="137.5" text-anchor="middle">_ =&gt; unreachable!()</text>
+  <rect class="mod" x="13.5" y="168.5" width="153.0" height="67" rx="5"/>
+  <text class="mono bold" x="90.0" y="184.5" text-anchor="middle">call_b(y)</text>
+  <text class="mono code muted" x="90.0" y="199.5" text-anchor="middle">dispatch(Cmd::B(y))</text>
+  <text class="mono code muted" x="90.0" y="214.5" text-anchor="middle">Out::B(v) =&gt; v</text>
+  <text class="mono code muted" x="90.0" y="229.5" text-anchor="middle">_ =&gt; unreachable!()</text>
+  <rect class="mod" x="219.0" y="101.0" width="144.0" height="26" rx="5"/>
+  <text class="mono" x="291.0" y="118" text-anchor="middle">Cmd::A -&gt; Out::A</text>
+  <rect class="mod" x="219.0" y="145.0" width="144.0" height="26" rx="5"/>
+  <text class="mono" x="291.0" y="162" text-anchor="middle">Cmd::B -&gt; Out::B</text>
+  <rect class="mod" x="219.0" y="189.0" width="144.0" height="26" rx="5"/>
+  <text class="mono" x="291.0" y="206" text-anchor="middle">Cmd::C -&gt; Out::C</text>
+  <rect class="mod" x="219.0" y="233.0" width="144.0" height="26" rx="5"/>
+  <text class="mono" x="291.0" y="250" text-anchor="middle">Cmd::D -&gt; Out::D</text>
+  <text class="small muted" x="375" y="35" text-anchor="end">wrap a variant, then unwrap it back</text>
+  <!-- After -->
+  <rect class="box" x="596" y="62" width="182" height="228" rx="6"/>
+  <text class="mono muted" x="606" y="80">service</text>
+  <path class="good" d="M541.0,114.0 L606.0,114.0" marker-end="url(#g)"/>
+  <path class="good" d="M541.0,158.0 L606.0,158.0" marker-end="url(#g)"/>
+  <rect class="mod" x="436.0" y="95.5" width="104.0" height="37" rx="5"/>
+  <text class="mono bold" x="488.0" y="111.5" text-anchor="middle">call_a(x)</text>
+  <text class="mono code muted" x="488.0" y="126.5" text-anchor="middle">svc.run_a(x)</text>
+  <rect class="mod" x="436.0" y="139.5" width="104.0" height="37" rx="5"/>
+  <text class="mono bold" x="488.0" y="155.5" text-anchor="middle">call_b(y)</text>
+  <text class="mono code muted" x="488.0" y="170.5" text-anchor="middle">svc.run_b(y)</text>
+  <rect class="goodbox" x="609.0" y="100.0" width="156.0" height="28" rx="5"/>
+  <text class="mono goodtext" x="687.0" y="118" text-anchor="middle">run_a(A) -&gt; OutA</text>
+  <rect class="goodbox" x="609.0" y="144.0" width="156.0" height="28" rx="5"/>
+  <text class="mono goodtext" x="687.0" y="162" text-anchor="middle">run_b(B) -&gt; OutB</text>
+  <rect class="mod" x="609.0" y="188.0" width="156.0" height="28" rx="5"/>
+  <text class="mono" x="687.0" y="206" text-anchor="middle">run_c(C) -&gt; OutC</text>
+  <rect class="mod" x="609.0" y="232.0" width="156.0" height="28" rx="5"/>
+  <text class="mono" x="687.0" y="250" text-anchor="middle">run_d(D) -&gt; OutD</text>
+  <text class="small muted" x="775" y="35" text-anchor="end">typed methods keep types intact</text>
+</svg>

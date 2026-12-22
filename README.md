@@ -114,6 +114,7 @@ deslop-please --from-ir workspace.ir.jsonl
     - `distributive-sum`: if every variant carries the same fields, lift those fields onto an outer struct.
     - `state-soup`: when `Option` and `bool` fields are checked and updated in lockstep, replace them with one state enum so invalid combinations cannot be built.
     - `split-product`: split a type whose fields break into unrelated halves, and merge parallel maps or arrays that share a key into one map of structs.
+    - `diagonal-dispatch`: give callers typed methods so they stop wrapping and unwrapping a wide request/response enum.
     - `time-in-test`: what is the test waiting for? Wait for that itself, or pass the clock in and let the test set it.
     - Draw a diagram to help user understand the before and proposed after structure.
 ```
@@ -165,6 +166,12 @@ Paired `Option` and `bool` fields that are checked and updated in lockstep leave
 Parallel maps indexed by the same keys split one record across separate tables, and a large type whose methods fall into unrelated groups welds two types into one.
 
 ![split-product: before, SymTab keeps kinds, slots and flags in three parallel maps indexed by the same key; after, one entries map stores an Entry struct per key](docs/split-product.svg)
+
+### diagonal-dispatch
+
+Wrapping a known request in a wide enum just to unwrap the matching response drops static types and forces callers to write unreachable fallback arms.
+
+![diagonal-dispatch: before, call_a and call_b wrap Cmd::A and Cmd::B into dispatch and unwrap Out::A and Out::B with unreachable fallback arms; after, they call typed run_a and run_b methods directly](docs/diagonal-dispatch.svg)
 
 ## License
 
