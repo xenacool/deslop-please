@@ -872,3 +872,186 @@ fun bucket(b: Bucketed): Int {
     );
     assert_ir_parity(&kt_ws, "parse_bypass_kt");
 }
+
+#[test]
+fn stringly_enum_catches_field_case_splits_and_ignores_catalog_id_lookups() {
+    let toml = cargo_toml("str_enum");
+    let before = temp_workspace(
+        "stringly_before",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub struct Crisis {
+    pub kind: String,
+}
+
+impl Crisis {
+    pub fn spawn(is_plague: bool) -> Self {
+        Self {
+            kind: if is_plague {
+                "plague".to_string()
+            } else {
+                "famine".to_string()
+            },
+        }
+    }
+
+    pub fn severity(&self) -> u32 {
+        match self.kind.as_str() {
+            "plague" => 10,
+            "famine" => 8,
+            _ => 1,
+        }
+    }
+}
+
+pub struct ModeTag {
+    pub tag: String,
+}
+
+impl ModeTag {
+    pub fn set(&mut self, fast: bool) {
+        self.tag = if fast { "fast".into() } else { "safe".into() };
+    }
+
+    pub fn weight(&self) -> u32 {
+        if self.tag == "fast" {
+            1
+        } else if self.tag == "safe" {
+            5
+        } else {
+            0
+        }
+    }
+}
+
+// Data-catalog string IDs compared only in scattered `.find(...)` closures stay quiet.
+pub struct TradeListing {
+    pub id: String,
+}
+
+pub fn catalog() -> Vec<TradeListing> {
+    vec![
+        TradeListing { id: "wood".into() },
+        TradeListing { id: "iron".into() },
+        TradeListing { id: "gold".into() },
+    ]
+}
+
+pub fn has_wood_and_iron(items: &[TradeListing]) -> bool {
+    items.iter().any(|l| l.id == "wood") && items.iter().any(|l| l.id == "iron")
+}
+
+// Dynamic field compared against only two literals stays quiet.
+pub struct DynamicLabel {
+    pub label: String,
+}
+
+impl DynamicLabel {
+    pub fn set_known(&mut self, a: bool) {
+        self.label = if a { "alpha".into() } else { "beta".into() };
+    }
+
+    pub fn set_custom(&mut self, custom: String) {
+        self.label = custom;
+    }
+
+    pub fn rank(&self) -> u32 {
+        match self.label.as_str() {
+            "alpha" => 1,
+            "beta" => 2,
+            _ => 3,
+        }
+    }
+}
+"#,
+            ),
+        ],
+    );
+
+    assert_eq!(
+        lint_keys(&before, "stringly-enum", &[]),
+        vec!["str_enum::Crisis::kind", "str_enum::ModeTag::tag"]
+    );
+    assert_ir_parity(&before, "stringly");
+
+    let after = temp_workspace(
+        "stringly_after",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub enum CrisisKind { Plague, Famine }
+pub struct Crisis { pub kind: CrisisKind }
+impl Crisis {
+    pub fn severity(&self) -> u32 {
+        match self.kind {
+            CrisisKind::Plague => 10,
+            CrisisKind::Famine => 8,
+        }
+    }
+}
+"#,
+            ),
+        ],
+    );
+    assert!(lint_keys(&after, "stringly-enum", &[]).is_empty());
+
+    let ts_ws = temp_workspace(
+        "stringly_ts",
+        &[(
+            "src/job.ts",
+            r#"
+export class Job {
+    status: string = "idle";
+    start(): void { this.status = "running"; }
+    stop(): void { this.status = "idle"; }
+    label(): number {
+        switch (this.status) {
+            case "idle": return 0;
+            case "running": return 1;
+            default: return 2;
+        }
+    }
+}
+"#,
+        )],
+    );
+    assert_eq!(
+        lint_keys(&ts_ws, "stringly-enum", &["--lang", "ts"]),
+        vec!["stringly_ts/src/job/Job::status"]
+    );
+    assert_ir_parity_with(&ts_ws, "stringly_ts", &["--lang", "ts"]);
+
+    let py_ws = temp_workspace(
+        "stringly_py",
+        &[(
+            "pkg/job.py",
+            r#"
+class Job:
+    status: str
+
+    def start(self) -> None:
+        self.status = "running"
+
+    def stop(self) -> None:
+        self.status = "idle"
+
+    def code(self) -> int:
+        if self.status == "idle":
+            return 0
+        elif self.status == "running":
+            return 1
+        return 2
+"#,
+        )],
+    );
+    assert_eq!(
+        lint_keys(&py_ws, "stringly-enum", &["--lang", "py"]),
+        vec!["pkg.job.Job::status"]
+    );
+    assert_ir_parity_with(&py_ws, "stringly_py", &["--lang", "py"]);
+}

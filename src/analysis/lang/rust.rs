@@ -112,6 +112,7 @@ pub(super) const TYPES: Types = Types {
     state_lits: &["true", "false", "None"],
     state_constructors: &["Some"],
     maps: &["BTreeMap", "HashMap", "IndexMap", "FxHashMap"],
+    strings: &["str", "String"],
 };
 
 const SCALARS: [&str; 16] = [

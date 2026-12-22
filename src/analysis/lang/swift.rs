@@ -42,6 +42,7 @@ pub(super) const TYPES: Types = Types {
     state_types: &["Optional", "Bool"],
     state_lits: &["true", "false", "nil"],
     maps: &["Dictionary"],
+    strings: &["String", "Substring", "StaticString"],
     ..Types::EMPTY
 };
 

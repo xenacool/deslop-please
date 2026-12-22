@@ -75,6 +75,7 @@ pub(super) const TYPES: Types = Types {
         "ConcurrentHashMap",
         "MutableMap",
     ],
+    strings: &["String"],
     ..Types::EMPTY
 };
 

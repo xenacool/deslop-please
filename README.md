@@ -117,6 +117,7 @@ deslop-please --from-ir workspace.ir.jsonl
     - `diagonal-dispatch`: give callers typed methods so they stop wrapping and unwrapping a wide request/response enum.
     - `exploded-call`: pass a value whole when callers unpack four or more of its fields as separate arguments.
     - `parse-bypass`: validate refined fields once on entry and keep the field private.
+    - `stringly-enum`: if a string field only holds a few fixed tags, replace it with an enum.
     - `time-in-test`: what is the test waiting for? Wait for that itself, or pass the clock in and let the test set it.
     - Draw a diagram to help user understand the before and proposed after structure.
 ```
@@ -186,6 +187,12 @@ Unpacking four or more fields of a local value just to pass them as separate arg
 A public field that gets clamped or checked again with the same invariant outside its own type means callers cannot trust the value they were handed.
 
 ![parse-bypass: before, Tuning::heat is public so ui can overwrite it and render clamps it again outside sanitize; after, heat is private and set_heat clamps it once on entry](docs/parse-bypass.svg)
+
+### stringly-enum
+
+A string field that only ever takes a few fixed literals hides a closed set of cases from the type checker.
+
+![stringly-enum: before, Crisis::kind is a String assigned and matched against fixed literals with a fallback arm; after, kind uses a two-variant Kind enum](docs/stringly-enum.svg)
 
 ## License
 

@@ -16,6 +16,7 @@ pub(super) const TYPES: Types = Types {
     scalars: &SCALARS,
     state_types: &["bool"],
     state_lits: &["true", "false", "nil"],
+    strings: &["string"],
     ..Types::EMPTY
 };
 

@@ -11,7 +11,7 @@ use crate::lint::{Diagnostic, Lint, Location, Picture};
 const SCHEMA: &str = "https://json.schemastore.org/sarif-2.1.0.json";
 const VERSION: &str = "2.1.0";
 
-const ALL_LINTS: [Lint; 13] = [
+const ALL_LINTS: [Lint; 14] = [
     Lint::ModuleCycle,
     Lint::Tangle,
     Lint::FieldLeak,
@@ -25,6 +25,7 @@ const ALL_LINTS: [Lint; 13] = [
     Lint::DiagonalDispatch,
     Lint::ExplodedCall,
     Lint::ParseBypass,
+    Lint::StringlyEnum,
 ];
 
 pub fn render(diagnostics: &[Diagnostic]) -> String {
@@ -102,6 +103,9 @@ fn short_description(lint: Lint) -> &'static str {
         }
         Lint::ParseBypass => {
             "An exported field refined inside its type is re-validated with the same check outside"
+        }
+        Lint::StringlyEnum => {
+            "A string field is assigned and case-split against a closed set of literals instead of an enum"
         }
     }
 }

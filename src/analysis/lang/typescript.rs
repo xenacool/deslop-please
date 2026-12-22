@@ -21,6 +21,7 @@ pub(super) const TYPES: Types = Types {
     state_types: &["boolean"],
     state_lits: &["true", "false", "null", "undefined"],
     maps: &["Map", "WeakMap"],
+    strings: &["string", "String"],
     ..Types::EMPTY
 };
 

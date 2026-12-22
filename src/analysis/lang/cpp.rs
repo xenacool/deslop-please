@@ -13,6 +13,7 @@ pub(super) const TYPES: Types = Types {
     state_types: &["optional", "bool"],
     state_lits: &["true", "false", "nullptr", "nullopt"],
     maps: &["map", "unordered_map"],
+    strings: &["string", "string_view"],
     ..Types::EMPTY
 };
 

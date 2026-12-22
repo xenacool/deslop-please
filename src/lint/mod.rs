@@ -15,6 +15,7 @@ mod leaks;
 mod products;
 mod shallow;
 mod states;
+mod stringly;
 mod tangles;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -45,6 +46,7 @@ pub enum Lint {
     DiagonalDispatch,
     ExplodedCall,
     ParseBypass,
+    StringlyEnum,
 }
 
 impl Lint {
@@ -63,6 +65,7 @@ impl Lint {
             Lint::DiagonalDispatch => "diagonal-dispatch",
             Lint::ExplodedCall => "exploded-call",
             Lint::ParseBypass => "parse-bypass",
+            Lint::StringlyEnum => "stringly-enum",
         }
     }
 
@@ -81,6 +84,7 @@ impl Lint {
             "diagonal-dispatch" => Some(Lint::DiagonalDispatch),
             "exploded-call" => Some(Lint::ExplodedCall),
             "parse-bypass" => Some(Lint::ParseBypass),
+            "stringly-enum" => Some(Lint::StringlyEnum),
             _ => None,
         }
     }
@@ -175,6 +179,7 @@ pub fn check(program: &Program, scope: Option<NodeId>) -> Vec<Diagnostic> {
     diagnostics.extend(dispatch::check(program, scope));
     diagnostics.extend(exploded::check(program, scope));
     diagnostics.extend(boundaries::check(program, scope));
+    diagnostics.extend(stringly::check(program, scope));
     diagnostics.sort_by(|a, b| a.lint.cmp(&b.lint).then_with(|| a.key.cmp(&b.key)));
     diagnostics
 }

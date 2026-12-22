@@ -72,7 +72,8 @@ usage: {TOOL} [crate_or_mod] [--allow <path>] [--update-allow <path>]
 
 Runs the lints (module-cycle, tangle, field-leak, shallow-module,
 wide-directory, long-file, time-in-test, distributive-sum, split-product,
-state-soup, diagonal-dispatch, exploded-call, parse-bypass) on the Rust, TypeScript/JavaScript,
+state-soup, diagonal-dispatch, exploded-call, parse-bypass, stringly-enum)
+on the Rust, TypeScript/JavaScript,
 Go, Python, Swift, Java, Kotlin and C++ workspace.
 
 options:
@@ -196,7 +197,7 @@ fn parse_arguments(arguments: &[String]) -> Result<Options, String> {
                              'field-leak', 'shallow-module', 'wide-directory', \
                              'long-file', 'time-in-test', 'distributive-sum', \
                              'split-product', 'state-soup', 'diagonal-dispatch', \
-                             'exploded-call' or 'parse-bypass'"
+                             'exploded-call', 'parse-bypass' or 'stringly-enum'"
                         )
                     })?;
                     if !options.ignored_lints.contains(&lint) {

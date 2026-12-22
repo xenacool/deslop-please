@@ -7,6 +7,7 @@ mod distributive;
 mod exploded;
 mod products;
 mod states;
+mod stringly;
 
 pub use bounds::FieldValidationFact;
 pub use dispatch::{DispatcherFact, StaticDispatchCallFact};
@@ -14,6 +15,9 @@ pub use distributive::VariantFieldFact;
 pub use exploded::ExplodedCallFact;
 pub use products::{CoKeyedGroupFact, ContainerKind};
 pub use states::{CouplingKind, StatePairEvent};
+pub use stringly::StringFieldFacts;
+#[cfg(test)]
+pub use stringly::StringFieldLitFact;
 
 use super::code::Code;
 use super::{ItemId, Program, lang};
@@ -28,6 +32,7 @@ pub struct Facts {
     pub static_dispatch_calls: Vec<StaticDispatchCallFact>,
     pub exploded_calls: Vec<ExplodedCallFact>,
     pub field_validations: Vec<FieldValidationFact>,
+    pub string_fields: StringFieldFacts,
 }
 
 pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<'_>) -> Facts {
@@ -40,6 +45,7 @@ pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<
         static_dispatch_calls,
         exploded_calls: exploded::extract(program, code),
         field_validations: bounds::extract(workspace, program, code),
+        string_fields: stringly::extract(workspace, program, code),
     }
 }
 

@@ -32,6 +32,8 @@ pub(in crate::analysis) struct Types {
     pub state_constructors: &'static [&'static str],
     /// Keyed associative map container names (`HashMap`, `BTreeMap`, `Map`, `dict`).
     pub maps: &'static [&'static str],
+    /// String type names eligible for `stringly-enum` field checks.
+    pub strings: &'static [&'static str],
 }
 
 impl Types {
@@ -48,6 +50,7 @@ impl Types {
         state_lits: &[],
         state_constructors: &[],
         maps: &[],
+        strings: &[],
     };
 
     /// Whether a type of this name lends what it was made from, and if so
