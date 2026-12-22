@@ -57,6 +57,7 @@ pub(super) const METHODS: Methods = Methods {
         "computeIfAbsent",
         "getOrPut",
     ],
+    clamps: &["coerceIn"],
     ..Methods::EMPTY
 };
 

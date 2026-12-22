@@ -4,6 +4,7 @@
 //! `long-file` read how the files are laid out; `time-in-test` reads which
 //! tests use the real clock.
 
+mod boundaries;
 mod clocks;
 mod cycles;
 mod dispatch;
@@ -43,6 +44,7 @@ pub enum Lint {
     StateSoup,
     DiagonalDispatch,
     ExplodedCall,
+    ParseBypass,
 }
 
 impl Lint {
@@ -60,6 +62,7 @@ impl Lint {
             Lint::StateSoup => "state-soup",
             Lint::DiagonalDispatch => "diagonal-dispatch",
             Lint::ExplodedCall => "exploded-call",
+            Lint::ParseBypass => "parse-bypass",
         }
     }
 
@@ -77,6 +80,7 @@ impl Lint {
             "state-soup" => Some(Lint::StateSoup),
             "diagonal-dispatch" => Some(Lint::DiagonalDispatch),
             "exploded-call" => Some(Lint::ExplodedCall),
+            "parse-bypass" => Some(Lint::ParseBypass),
             _ => None,
         }
     }
@@ -170,6 +174,7 @@ pub fn check(program: &Program, scope: Option<NodeId>) -> Vec<Diagnostic> {
     diagnostics.extend(states::check(program, scope));
     diagnostics.extend(dispatch::check(program, scope));
     diagnostics.extend(exploded::check(program, scope));
+    diagnostics.extend(boundaries::check(program, scope));
     diagnostics.sort_by(|a, b| a.lint.cmp(&b.lint).then_with(|| a.key.cmp(&b.key)));
     diagnostics
 }

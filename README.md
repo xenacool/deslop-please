@@ -116,6 +116,7 @@ deslop-please --from-ir workspace.ir.jsonl
     - `split-product`: split a type whose fields break into unrelated halves, and merge parallel maps or arrays that share a key into one map of structs.
     - `diagonal-dispatch`: give callers typed methods so they stop wrapping and unwrapping a wide request/response enum.
     - `exploded-call`: pass a value whole when callers unpack four or more of its fields as separate arguments.
+    - `parse-bypass`: validate refined fields once on entry and keep the field private.
     - `time-in-test`: what is the test waiting for? Wait for that itself, or pass the clock in and let the test set it.
     - Draw a diagram to help user understand the before and proposed after structure.
 ```
@@ -179,6 +180,12 @@ Wrapping a known request in a wide enum just to unwrap the matching response dro
 Unpacking four or more fields of a local value just to pass them as separate arguments pushes the struct's layout across the call boundary.
 
 ![exploded-call: before, connect unpacks id, addr, token and timeout from Pending to call begin; after, begin accepts &Pending directly](docs/exploded-call.svg)
+
+### parse-bypass
+
+A public field that gets clamped or checked again with the same invariant outside its own type means callers cannot trust the value they were handed.
+
+![parse-bypass: before, Tuning::heat is public so ui can overwrite it and render clamps it again outside sanitize; after, heat is private and set_heat clamps it once on entry](docs/parse-bypass.svg)
 
 ## License
 

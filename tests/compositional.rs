@@ -731,3 +731,144 @@ func Connect(pending Pending) int {
     );
     assert_ir_parity(&go_ws, "exploded_go");
 }
+
+#[test]
+fn parse_bypass_matches_bounds_and_ignores_coarser_hash_quantization() {
+    let toml = cargo_toml("bounds");
+    let before = temp_workspace(
+        "parse_bypass_before",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub struct AudioGain {
+    pub volume: f32,
+}
+
+impl AudioGain {
+    pub fn set(&mut self, v: f32) {
+        self.volume = v.clamp(0.0_f32, 1.0_f32);
+    }
+
+    pub fn normalize(&mut self) {
+        self.volume = self.volume.clamp(0., 1.);
+    }
+}
+
+pub fn apply_gain(g: &AudioGain) -> f32 {
+    g.volume.clamp(0.0, 1.0)
+}
+
+pub struct RpgStats {
+    pub hp: i32,
+    pub max_hp: i32,
+}
+
+impl RpgStats {
+    pub fn heal(&mut self, delta: i32) {
+        self.hp = (self.hp + delta).clamp(0, self.max_hp);
+        self.hp = self.hp.clamp(0, self.max_hp);
+    }
+}
+
+// Re-validating the same symbolic `max_hp` bound outside fires.
+pub fn safe_hp(s: &RpgStats) -> i32 {
+    s.hp.clamp(0, s.max_hp)
+}
+
+// Coarser 3-bit novelty bucket `.clamp(0, 7)` does not re-validate `0..=max_hp`.
+pub struct Bucketed {
+    pub morale: i32,
+    pub max_morale: i32,
+}
+
+impl Bucketed {
+    pub fn adjust(&mut self) {
+        self.morale = self.morale.clamp(0, self.max_morale);
+    }
+}
+
+pub fn novelty_bucket(b: &Bucketed) -> i32 {
+    b.morale.clamp(0, 7)
+}
+"#,
+            ),
+        ],
+    );
+
+    assert_eq!(
+        lint_keys(&before, "parse-bypass", &[]),
+        vec!["bounds::AudioGain::volume", "bounds::RpgStats::hp"]
+    );
+    assert_ir_parity(&before, "parse_bypass");
+
+    let after = temp_workspace(
+        "parse_bypass_after",
+        &[
+            ("Cargo.toml", &toml),
+            (
+                "src/lib.rs",
+                r#"
+pub struct AudioGain {
+    volume: f32,
+}
+
+impl AudioGain {
+    pub fn new(v: f32) -> Self {
+        Self { volume: v.clamp(0.0, 1.0) }
+    }
+
+    pub fn volume(&self) -> f32 {
+        self.volume
+    }
+}
+
+pub fn apply_gain(g: &AudioGain) -> f32 {
+    g.volume()
+}
+"#,
+            ),
+        ],
+    );
+    assert!(lint_keys(&after, "parse-bypass", &[]).is_empty());
+
+    let kt_ws = temp_workspace(
+        "parse_bypass_kt",
+        &[
+            ("settings.gradle.kts", "rootProject.name = \"tuning\"\n"),
+            ("build.gradle.kts", ""),
+            (
+                "src/main/kotlin/tuning/Tuning.kt",
+                r#"
+package tuning
+
+class Tuning(var heat: Int) {
+    fun normalize() {
+        heat = heat.coerceIn(0, 100)
+    }
+}
+
+fun render(t: Tuning): Int {
+    return t.heat.coerceIn(0, 100)
+}
+
+class Bucketed(var morale: Int) {
+    fun normalize() {
+        morale = morale.coerceIn(0, 100)
+    }
+}
+
+fun bucket(b: Bucketed): Int {
+    return b.morale.coerceIn(0, 7)
+}
+"#,
+            ),
+        ],
+    );
+    assert_eq!(
+        lint_keys(&kt_ws, "parse-bypass", &[]),
+        vec!["tuning.tuning.Tuning::heat"]
+    );
+    assert_ir_parity(&kt_ws, "parse_bypass_kt");
+}

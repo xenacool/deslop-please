@@ -22,6 +22,8 @@ pub(super) const METHODS: Methods = Methods {
         "remove",
         "contains_key",
     ],
+    clamps: &["clamp"],
+    finite_checks: &["is_finite"],
     ..Methods::EMPTY
 };
 

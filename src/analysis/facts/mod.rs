@@ -1,12 +1,14 @@
 //! Focused structural facts extracted once from `ir::Workspace` and `Code`
 //! for the compositional lints.
 
+mod bounds;
 mod dispatch;
 mod distributive;
 mod exploded;
 mod products;
 mod states;
 
+pub use bounds::FieldValidationFact;
 pub use dispatch::{DispatcherFact, StaticDispatchCallFact};
 pub use distributive::VariantFieldFact;
 pub use exploded::ExplodedCallFact;
@@ -25,6 +27,7 @@ pub struct Facts {
     pub dispatchers: Vec<DispatcherFact>,
     pub static_dispatch_calls: Vec<StaticDispatchCallFact>,
     pub exploded_calls: Vec<ExplodedCallFact>,
+    pub field_validations: Vec<FieldValidationFact>,
 }
 
 pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<'_>) -> Facts {
@@ -36,6 +39,7 @@ pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<
         dispatchers,
         static_dispatch_calls,
         exploded_calls: exploded::extract(program, code),
+        field_validations: bounds::extract(workspace, program, code),
     }
 }
 

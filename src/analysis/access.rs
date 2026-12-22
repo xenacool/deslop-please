@@ -23,6 +23,8 @@ pub(super) struct Methods {
     pub overwrites: &'static [&'static str],
     pub state_writes: &'static [&'static str],
     pub map_keys: &'static [&'static str],
+    pub clamps: &'static [&'static str],
+    pub finite_checks: &'static [&'static str],
 }
 
 impl Methods {
@@ -36,6 +38,8 @@ impl Methods {
         overwrites: &[],
         state_writes: &[],
         map_keys: &[],
+        clamps: &[],
+        finite_checks: &[],
     };
 
     fn call(&self, name: &str, arguments: usize) -> Access {
