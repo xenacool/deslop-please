@@ -356,3 +356,29 @@ a.edge(call_a, ra, 'good')
 a.edge(call_b, rb, 'good')
 a.note(375, 35, 'typed methods keep types intact', 'end')
 write('diagonal-dispatch', 'diagonal-dispatch: before, call_a and call_b wrap Cmd::A and Cmd::B into dispatch and unwrap Out::A and Out::B with unreachable fallback arms; after, they call typed run_a and run_b methods directly', b, a)
+
+# exploded-call: caller unpacks 4+ fields of one local -> pass the value whole
+b = Panel(0)
+b.box(18, 60, 134, 232, 'Pending')
+fields = [
+    b.node(85, 114, 'id: u32', 'badbox', w=110, h=26),
+    b.node(85, 158, 'addr: String', 'badbox', w=110, h=26),
+    b.node(85, 202, 'token: String', 'badbox', w=110, h=26),
+    b.node(85, 246, 'timeout: u64', 'badbox', w=110, h=26),
+]
+conn = b.code(282, 118, 'connect(p)', ['begin(p.id, p.addr,', 'p.token, p.timeout)'])
+begin = b.code(282, 234, 'begin(..)', ['(id, addr,', 'token, timeout)'], 'badbox')
+for f_node, via in zip(fields, [None, (172, 154), (176, 198), (186, 244)]):
+    b.edge(conn, f_node, 'bad', via=via)
+b.edge(conn, begin, 'bad')
+b.note(375, 35, '4 fields of p unpacked at call', 'end')
+a = Panel(400)
+pending = a.box(18, 60, 134, 232, 'Pending', 'goodbox')
+for y, label in [(114, 'id: u32'), (158, 'addr: String'), (202, 'token: String'), (246, 'timeout: u64')]:
+    a.node(85, y, label, 'mod', w=110, h=26)
+conn = a.code(282, 118, 'connect(p)', ['begin(p)'])
+begin = a.code(282, 234, 'begin(p)', ['(p: &Pending)'], 'goodbox')
+a.edge(conn, begin, 'good')
+a.edge(begin, pending, 'good')
+a.note(375, 35, 'pass &Pending whole', 'end')
+write('exploded-call', 'exploded-call: before, connect unpacks id, addr, token and timeout from Pending to call begin; after, begin accepts Pending directly', b, a)

@@ -3,16 +3,18 @@
 
 mod dispatch;
 mod distributive;
+mod exploded;
 mod products;
 mod states;
 
 pub use dispatch::{DispatcherFact, StaticDispatchCallFact};
 pub use distributive::VariantFieldFact;
+pub use exploded::ExplodedCallFact;
 pub use products::{CoKeyedGroupFact, ContainerKind};
 pub use states::{CouplingKind, StatePairEvent};
 
 use super::code::Code;
-use super::{ItemId, Program};
+use super::{ItemId, Program, lang};
 use crate::ir::{self, Form, Kind, Node, Type};
 
 #[derive(Debug, Default)]
@@ -22,6 +24,7 @@ pub struct Facts {
     pub state_pairs: Vec<StatePairEvent>,
     pub dispatchers: Vec<DispatcherFact>,
     pub static_dispatch_calls: Vec<StaticDispatchCallFact>,
+    pub exploded_calls: Vec<ExplodedCallFact>,
 }
 
 pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<'_>) -> Facts {
@@ -32,6 +35,7 @@ pub(super) fn extract(workspace: &ir::Workspace, program: &Program, code: &Code<
         state_pairs: states::extract(workspace, program, code),
         dispatchers,
         static_dispatch_calls,
+        exploded_calls: exploded::extract(program, code),
     }
 }
 
@@ -61,4 +65,14 @@ fn peel_ref_type(mut ty: &Type) -> &Type {
         ty = inner;
     }
     ty
+}
+
+fn unwrap_return_type(ty: &Type) -> Option<&Type> {
+    if matches!(ty.form, Some(Form::Optional | Form::Results)) && !ty.args.is_empty() {
+        return ty.args.first();
+    }
+    if matches!(lang::last(&ty.name), "Result" | "Option" | "Optional") && !ty.args.is_empty() {
+        return ty.args.first();
+    }
+    Some(ty)
 }

@@ -11,7 +11,7 @@ use crate::lint::{Diagnostic, Lint, Location, Picture};
 const SCHEMA: &str = "https://json.schemastore.org/sarif-2.1.0.json";
 const VERSION: &str = "2.1.0";
 
-const ALL_LINTS: [Lint; 11] = [
+const ALL_LINTS: [Lint; 12] = [
     Lint::ModuleCycle,
     Lint::Tangle,
     Lint::FieldLeak,
@@ -23,6 +23,7 @@ const ALL_LINTS: [Lint; 11] = [
     Lint::SplitProduct,
     Lint::StateSoup,
     Lint::DiagonalDispatch,
+    Lint::ExplodedCall,
 ];
 
 pub fn render(diagnostics: &[Diagnostic]) -> String {
@@ -94,6 +95,9 @@ fn short_description(lint: Lint) -> &'static str {
         }
         Lint::DiagonalDispatch => {
             "A function dispatches an input enum to an output enum for callers that statically construct and unpack one variant"
+        }
+        Lint::ExplodedCall => {
+            "A call unpacks four or more fields of one local into separate arguments"
         }
     }
 }

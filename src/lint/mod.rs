@@ -8,6 +8,7 @@ mod clocks;
 mod cycles;
 mod dispatch;
 mod distributive;
+mod exploded;
 mod layout;
 mod leaks;
 mod products;
@@ -41,6 +42,7 @@ pub enum Lint {
     SplitProduct,
     StateSoup,
     DiagonalDispatch,
+    ExplodedCall,
 }
 
 impl Lint {
@@ -57,6 +59,7 @@ impl Lint {
             Lint::SplitProduct => "split-product",
             Lint::StateSoup => "state-soup",
             Lint::DiagonalDispatch => "diagonal-dispatch",
+            Lint::ExplodedCall => "exploded-call",
         }
     }
 
@@ -73,6 +76,7 @@ impl Lint {
             "split-product" => Some(Lint::SplitProduct),
             "state-soup" => Some(Lint::StateSoup),
             "diagonal-dispatch" => Some(Lint::DiagonalDispatch),
+            "exploded-call" => Some(Lint::ExplodedCall),
             _ => None,
         }
     }
@@ -165,6 +169,7 @@ pub fn check(program: &Program, scope: Option<NodeId>) -> Vec<Diagnostic> {
     diagnostics.extend(products::check(program, scope));
     diagnostics.extend(states::check(program, scope));
     diagnostics.extend(dispatch::check(program, scope));
+    diagnostics.extend(exploded::check(program, scope));
     diagnostics.sort_by(|a, b| a.lint.cmp(&b.lint).then_with(|| a.key.cmp(&b.key)));
     diagnostics
 }

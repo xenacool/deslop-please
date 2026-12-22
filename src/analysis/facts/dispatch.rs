@@ -2,11 +2,11 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use super::{is_test_def, peel_ref_type, strip_ref};
+use super::{is_test_def, peel_ref_type, strip_ref, unwrap_return_type};
 use crate::analysis::code::{Code, Place};
 use crate::analysis::lang;
 use crate::analysis::{FileId, ItemId, ItemKind, NodeId, Program};
-use crate::ir::{self, DefKind, Form, Kind, Node, Type};
+use crate::ir::{self, DefKind, Kind, Node};
 
 /// A function taking `in_enum` and returning `out_enum` (possibly wrapped in
 /// `Result`/`Option`) that switches on `in_enum` across 4+ arms each producing
@@ -225,14 +225,4 @@ fn scan_dispatch_calls(
             });
         }
     });
-}
-
-fn unwrap_return_type(ty: &Type) -> Option<&Type> {
-    if matches!(ty.form, Some(Form::Optional | Form::Results)) && !ty.args.is_empty() {
-        return ty.args.first();
-    }
-    if matches!(lang::last(&ty.name), "Result" | "Option" | "Optional") && !ty.args.is_empty() {
-        return ty.args.first();
-    }
-    Some(ty)
 }
